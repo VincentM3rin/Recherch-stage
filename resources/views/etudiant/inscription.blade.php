@@ -36,7 +36,7 @@
             </button>
 
             <p style="text-align: center; margin-top: 15px; font-size: 0.9em;">
-                Déjà inscrit ? <a href="{{ route('etudiant.connexion') }}">Se connecter</a>
+                Déjà inscrit ? <a href="{{ route('login') }}">Se connecter</a>
             </p>
         </form>
     </div>

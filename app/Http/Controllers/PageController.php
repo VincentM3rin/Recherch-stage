@@ -24,8 +24,10 @@ class PageController extends Controller
                 'name'   => $entreprise->nomEntreprise,
                 'points' => $entreprise->points->map(function ($point) {
                     return [
-                        'lat' => (float) $point->latEntreprise,
-                        'lng' => (float) $point->longEntreprise,
+                        'nom'     => $point->nomPoint,
+                        'adresse' => $point->adressePoint,
+                        'lat'     => (float) $point->latEntreprise,
+                        'lng'     => (float) $point->longEntreprise,
                     ];
                 })->values(),
             ];
@@ -53,11 +55,11 @@ class PageController extends Controller
         $texteMessage .= "----------------------------------------\n\n";
         $texteMessage .= $request->message;
 
-        Mail::raw($texteMessage, function ($mail) use ($request) {
+        Mail::raw($texteMessage, function ($mail) use ($request) { //expliquer fonction raw
             // 2. L'email est expédié par VOTRE application
             $mail->from('vincent.mlanzofame@gmail.com', 'Site de Stage')
                  // 3. Si vous cliquez sur "Répondre" dans Gmail, ça ira vers l'email du visiteur
-                 ->replyTo($request->email, $request->nom) 
+                 ->replyTo($request->email, $request->nom) //a savoir expliquer
                  ->to('vincent.mlanzofame@gmail.com')
                  ->subject('Nouveau contact depuis le site de stage');
         });

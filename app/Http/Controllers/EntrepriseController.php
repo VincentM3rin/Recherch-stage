@@ -13,7 +13,7 @@ class EntrepriseController extends Controller
     private function verifierEntreprise()
     {
         if (!Auth::check() || Auth::user()->role !== 'entreprise') {
-            return redirect()->route('entreprise.connexion')
+            return redirect()->route('login')
                 ->withErrors(['nomUser' => 'Accès réservé aux comptes entreprise.']);
         }
         return null;
@@ -50,6 +50,8 @@ class EntrepriseController extends Controller
         }
 
         $request->validate([
+            'nomPoint'       => 'nullable|string|max:255',
+            'adressePoint'   => 'nullable|string|max:255',
             'latEntreprise'  => 'required|numeric|between:-90,90',
             'longEntreprise' => 'required|numeric|between:-180,180',
         ]);
@@ -58,6 +60,8 @@ class EntrepriseController extends Controller
 
         Point::create([
             'idEntreprise'   => $entreprise->idEntreprise,
+            'nomPoint'       => $request->nomPoint,
+            'adressePoint'   => $request->adressePoint,
             'latEntreprise'  => $request->latEntreprise,
             'longEntreprise' => $request->longEntreprise,
         ]);

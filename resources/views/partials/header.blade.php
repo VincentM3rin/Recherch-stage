@@ -16,7 +16,7 @@
 
                 <li style="margin-left: auto;">
                     <span style="margin-right: 10px; font-size: 0.9em;">Connecté : <strong>{{ Auth::user()->nomUser }}</strong> ({{ Auth::user()->role }})</span>
-                    <form action="{{ route('entreprise.logout') }}" method="POST" style="display: inline;">
+                    <form action="{{ route('logout') }}" method="POST" style="display: inline;">
                         @csrf
                         <button type="submit" style="background: #d32f2f; color: white; border: none; padding: 5px 10px; border-radius: 4px; cursor: pointer;">
                             Déconnexion
@@ -24,8 +24,7 @@
                     </form>
                 </li>
             @else
-                <li style="margin-left: auto;"><a href="{{ route('entreprise.connexion') }}" style="color: white; text-decoration: none;">Espace Entreprise</a></li>
-                <li><a href="{{ route('etudiant.connexion') }}" style="color: white; text-decoration: none;">Espace Étudiant</a></li>
+                <li style="margin-left: auto;"><a href="{{ route('login') }}" style="color: white; text-decoration: none;">Connexion</a></li>
             @endauth
         </ul>
     </nav>

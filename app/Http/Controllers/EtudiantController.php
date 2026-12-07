@@ -12,7 +12,7 @@ class EtudiantController extends Controller
     private function verifierEtudiant()
     {
         if (!Auth::check() || Auth::user()->role !== 'etudiant') {
-            return redirect()->route('etudiant.connexion')
+            return redirect()->route('login')
                 ->withErrors(['nomUser' => 'Accès réservé aux comptes étudiant.']);
         }
         return null;

@@ -12,7 +12,7 @@ class IsEntreprise
     public function handle(Request $request, Closure $next): Response
     {
         if (!Auth::check() || Auth::user()->role !== 'entreprise') {
-            return redirect()->route('entreprise.connexion')
+            return redirect()->route('login')
                 ->withErrors(['nomUser' => 'Accès réservé aux comptes entreprise.']);
         }
 

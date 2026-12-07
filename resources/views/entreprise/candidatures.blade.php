@@ -23,6 +23,11 @@
                 </thead>
                 <tbody>
                     @foreach($candidatures as $candidature)
+                        @php
+                            $debut = \Carbon\Carbon::parse($candidature->dateDebutStage);
+                            $fin = \Carbon\Carbon::parse($candidature->dateFinStage);
+                            $nbJours = $debut->diffInDays($fin) + 1;
+                        @endphp
                         <tr>
                             <td style="padding: 10px; border: 1px solid #ddd;">
                                 <strong>{{ $candidature->etudiant->nomEtudiant ?? 'Étudiant inconnu' }}</strong>
@@ -31,26 +36,31 @@
                                 {{ $candidature->etudiant->villeEtudiant ?? '-' }}
                             </td>
                             <td style="padding: 10px; border: 1px solid #ddd;">
-                                Du {{ $candidature->dateDebutStage }} au {{ $candidature->dateFinStage }}
+                                {{ $nbJours }} jour{{ $nbJours > 1 ? 's' : '' }}
+                                <br>
+                                <small style="color: #666;">
+                                    (du {{ $debut->format('d/m/Y') }} au {{ $fin->format('d/m/Y') }})
+                                </small>
                             </td>
                             <td style="padding: 10px; border: 1px solid #ddd;">
-                                {{ $candidature->dateEnvoi }}
+                                {{ \Carbon\Carbon::parse($candidature->dateEnvoi)->format('d/m/Y') }}
                             </td>
-                            <td style="padding: 10px; border: 1px solid #ddd;">
+                            <td style="padding: 10px; border: 1px solid #ddd; text-align: center;">
                                 @if($candidature->cvEtudiant)
-                                    <a href="{{ route('entreprise.candidatures.cv', $candidature->idCandidature) }}" target="_blank"
-                                    style="padding: 5px 10px; background: #0066cc; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em;">
-                                    Voir le CV
+                                    <a href="{{ route('entreprise.candidatures.cv', $candidature->idCandidature) }}"
+                                       target="_blank"
+                                       style="display: inline-block; white-space: nowrap; padding: 6px 12px; background: #0066cc; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; font-weight: bold;">
+                                        Voir le CV
                                     </a>
                                 @else
                                     Non fourni
                                 @endif
                             </td>
                             <td style="padding: 10px; border: 1px solid #ddd;">
-                                {{-- Si demandeStage est un fichier PDF/DOC, affiche un lien, sinon affiche le texte --}}
                                 @if(\Illuminate\Support\Str::endsWith($candidature->demandeStage, ['.pdf', '.doc', '.docx']))
-                                    <a href="{{ asset('storage/' . $candidature->demandeStage) }}" target="_blank"
-                                       style="padding: 5px 10px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em;">
+                                    <a href="{{ asset('storage/' . $candidature->demandeStage) }}"
+                                       target="_blank"
+                                       style="display: inline-block; white-space: nowrap; padding: 6px 12px; background: #28a745; color: white; text-decoration: none; border-radius: 4px; font-size: 0.9em; font-weight: bold;">
                                         Voir la lettre
                                     </a>
                                 @else

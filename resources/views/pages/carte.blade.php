@@ -56,6 +56,7 @@
         <!-- 2. La liste des entreprises avec menu déroulant à droite -->
         <div class="entreprises-sidebar">
             <h2>Entreprises ({{ count($locations) }})</h2>
+
             @if(count($locations) > 0)
                 <ul class="entreprise-list">
                     @foreach($locations as $eIndex => $entreprise)
@@ -74,9 +75,13 @@
                                         data-p-index="{{ $pIndex }}"
                                         data-lat="{{ $pt['lat'] }}"
                                         data-lng="{{ $pt['lng'] }}"
+                                        data-has-address="{{ !empty($pt['adresse']) ? '1' : '0' }}"
                                         onclick="focusPoint(this.dataset.eIndex, this.dataset.pIndex)">
-                                        <strong>Emplacement #{{ $pIndex + 1 }}</strong>
-                                        <br><small class="city-name" style="color: #555;">Chargement de la ville...</small>
+                                        <strong>{{ !empty($pt['nom']) ? $pt['nom'] : 'Emplacement #' . ($pIndex + 1) }}</strong>
+                                        <br>
+                                        <small class="city-name" style="color: #555;">
+                                            {{ !empty($pt['adresse']) ? $pt['adresse'] : 'Chargement de la ville...' }}
+                                        </small>
                                     </li>
                                 @endforeach
                             </ul>
@@ -100,6 +105,7 @@
             var postulerBaseUrl = mapElement.getAttribute('data-postuler-url');
 
             map = L.map('map').setView([46.603354, 1.888334], 6);
+
             L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
                 maxZoom: 19,
                 attribution: '&copy; OpenStreetMap'
@@ -109,6 +115,7 @@
 
             entreprises.forEach(function(entreprise) {
                 var entrepriseMarkers = [];
+
                 entreprise.points.forEach(function(pt, idx) {
                     var btnPostuler = '';
                     if (isEtudiant) {
@@ -117,7 +124,12 @@
                             'Postuler</a>';
                     }
 
-                    var label = "<b>" + entreprise.name + "</b><br><small>Emplacement #" + (idx + 1) + "</small><span class='popup-city'></span>" + btnPostuler;
+                    var nomEmplacement = pt.nom ? pt.nom : ("Emplacement #" + (idx + 1));
+                    var blocAdresse = pt.adresse
+                        ? ("<br><span>" + pt.adresse + "</span>")
+                        : "<span class='popup-city'></span>";
+
+                    var label = "<b>" + entreprise.name + "</b><br><small>" + nomEmplacement + "</small>" + blocAdresse + btnPostuler;
 
                     var marker = L.marker([pt.lat, pt.lng])
                         .addTo(map)
@@ -125,6 +137,7 @@
 
                     entrepriseMarkers.push(marker);
                 });
+
                 markersByEntreprise.push(entrepriseMarkers);
             });
         });
@@ -146,8 +159,10 @@
 
         function loadCitiesForDropdown(dropdown) {
             var items = dropdown.querySelectorAll('.point-subitem');
+
             items.forEach(function(item, index) {
-                if (item.dataset.cityLoaded === '1') return;
+                // Si l'adresse est déjà enregistrée en base, inutile d'interroger Nominatim
+                if (item.dataset.hasAddress === '1' || item.dataset.cityLoaded === '1') return;
                 item.dataset.cityLoaded = '1';
 
                 var lat = item.dataset.lat;
@@ -182,7 +197,7 @@
         function focusPoint(eIndex, pIndex) {
             var marker = markersByEntreprise[eIndex] ? markersByEntreprise[eIndex][pIndex] : null;
             if (marker) {
-                map.setView(marker.getLatLng(), 14);
+                map.setView(marker.getLatLng(), 15);
                 marker.openPopup();
             }
         }

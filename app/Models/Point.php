@@ -11,6 +11,8 @@ class Point extends Model
     public $timestamps = false;
 
     protected $fillable = [
+        'nomPoint',
+        'adressePoint',
         'longEntreprise',
         'latEntreprise',
         'idEntreprise',
